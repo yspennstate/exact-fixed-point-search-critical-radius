@@ -1,0 +1,819 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cA}{\mathcal{A}}
+\setlength{\emergencystretch}{2.5em}
+
+\begin{document}
+\raggedbottom
+
+\title[Fixed-point search at the critical radius]{Exact fixed-point search with a membership oracle at
+the critical radius}
+\author{Yitzchak Shmalo}
+\date{30 November 2026}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yspennstate@gmail.com}
+\subjclass[2020]{47H10, 52A20, 68Q17, 54C60}
+\keywords{Kakutani fixed point, set-valued map, query complexity, membership oracle, inscribed simplex,
+inradius}
+
+\begin{abstract}
+We ask when an exact fixed point of a set-valued map can be found with finitely many yes/no questions. The maps act
+on a neighborhood of a convex body $D\subset\R^n$; each value is a compact convex set containing a ball of radius
+$r$, and on any $n$ points these balls can be chosen with centers moving at most $L$ times as fast as the points.
+No continuity is assumed. We show that such maps have fixed points exactly when $r$ is at least the largest inradius $\tau$ of a
+simplex in $D$. A question asks whether a chosen point is fixed. At $r=\tau$, one finite list of questions finds a
+fixed point of every map if $D$ is a simplex (at most $112{,}592$ points for the $3$-$4$-$5$ triangle with $L=1$).
+If $D$ is not a simplex, no finite number of adaptive randomized questions suffices at $r=\tau$, even for
+Hausdorff-Lipschitz maps, and at $r=\tau+\eta$ at least of order $\log(1/\eta)$ questions are needed.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Kakutani's theorem~\cite{Kakutani} says that a set-valued map from a compact convex set to itself, with nonempty
+convex values and a closed graph, has a fixed point: a point $x$ with $x\in F(x)$. Scarf~\cite{Scarf} gave an
+algorithm that finds approximate fixed points of continuous maps, Eaves~\cite{Eaves} and Merrill~\cite{Merrill}
+extended such methods to Kakutani maps, and the question of how much information such an algorithm needs has been studied since. For single-valued maps
+Hirsch, Papadimitriou and Vavasis~\cite{HPV} proved that approximate Brouwer fixed points can require exponentially
+many evaluations of the map. For set-valued maps, Papadimitriou, Vlatakis-Gkaragkounis and Zampetakis
+\cite{PVZ} gave a general computational formulation of Kakutani's theorem and proved that it is PPAD-complete.
+
+This paper looks at the opposite end of the scale: when can a fixed point be found \emph{exactly} with finitely
+many questions, and how many? The question only makes sense if the set of fixed points has interior, so we work
+with maps whose values contain balls of a fixed radius. The answer is governed by one number attached to the
+domain, the largest inradius $\tau$ of a simplex inside it, and it singles out simplices among all convex bodies.
+
+\subsection{The model}
+Throughout, $n\ge2$, $B$ is the closed Euclidean unit ball of $\R^n$, and $D\subset\R^n$ is a convex body, that
+is, a compact convex set with nonempty interior. For $r>0$ put $K=D+rB$.
+
+\begin{definition}\label{def:class}
+Let $r>0$ and $L\ge0$. The class $\cF(D,r,L)$ consists of the maps $F$ that assign to each $x\in K$ a nonempty
+compact convex set $F(x)\subset K$ with the following property: for every $k\le n$ and all points $x_1,\dots,x_k\in K$ there
+are points $c_1,\dots,c_k$ with
+\[
+c_i+rB\subset F(x_i)\quad\text{and}\quad |c_i-c_j|\le L|x_i-x_j|\qquad(1\le i,j\le k).
+\]
+\end{definition}
+
+The centers $c_i$ may depend on the whole sample $x_1,\dots,x_k$. When $k=1$ the condition says that every value
+contains a ball of radius $r$; the condition on larger samples ties the balls in nearby values together. No
+continuity of $F$ is assumed. A \emph{fixed point} of $F$ is a point $x\in K$ with $x\in F(x)$, and $\Fix F$ is
+the set of fixed points.
+
+The \emph{critical radius} of $D$ is
+\[
+\tau=\tau(D)=\max\{\text{inradius of }S:\ S\subset D\text{ an }n\text{-simplex}\}.
+\]
+The maximum is attained: the vertices of a simplex in $D$ range over a compact set, inscribed balls of a convergent
+sequence of simplices converge, and a limit ball of positive radius forces a nondegenerate limit simplex. Since $D$
+has interior, $\tau>0$. For the unit ball, $\tau(B)=1/n$: a simplex in $B$ has inradius at most $1/n$, with
+equality exactly for a regular simplex inscribed in $B$ (Nevskii~\cite[Theorem~2 and identity~(13)]{Nevskii}). For the cube $[-1,1]^n$ one has $\tau\le1/\sqrt n$, with equality exactly when a Hadamard
+matrix of order $n+1$ exists (see~\cite{FourCube} and the references there), and the paper~\cite{FourCube} proved that
+$\tau=3/(1+2\sqrt7)$ for $n=4$; this number is therefore the critical radius of the cube $[-1,1]^4$.
+
+An algorithm may ask, for a point $x\in K$ of its choice, the single bit ``is $x\in F(x)$?'' It may choose each
+question after seeing the earlier answers and may use random coins. After $q$ questions it outputs one point, and
+it succeeds if that point lies in $\Fix F$. The computation between questions is free and exact. A
+\emph{nonadaptive list} is a finite set $Q\subset K$; it succeeds on $F$ if $Q\cap\Fix F\ne\emptyset$, and then
+the first point of $Q$ that answers ``yes'' is a fixed point.
+
+\subsection{Results}
+
+\begin{theorem}[existence threshold]\label{thm:existence}
+If $r\ge\tau(D)$, every $F\in\cF(D,r,L)$ has a fixed point. If $0<r<\tau(D)$, some $F\in\cF(D,r,0)$ has no fixed
+point.
+\end{theorem}
+
+So the values must hold a ball at least as large as the largest ball that fits in a simplex inside $D$, and no
+continuity is needed beyond the compatibility of the balls.
+
+\begin{theorem}[search at the critical radius]\label{thm:main}
+Let $D\subset\R^n$ be a convex body, $n\ge2$, and $0\le L<\infty$.
+\begin{enumerate}
+\item If $D$ is a simplex, there is a finite set $Q\subset D$, depending only on $D$ and $L$, such that
+$Q\cap\Fix F\ne\emptyset$ for every $r\ge\tau(D)$ and every $F\in\cF(D,r,L)$.
+\item If $D$ is not a simplex, then at $r=\tau(D)$, for every $q$ and every randomized algorithm with $q$
+questions,
+\[
+\inf_F\ \Pr[\text{the algorithm outputs a point of }\Fix F]=0,
+\]
+where the infimum is over the maps $F\in\cF(D,\tau,0)$ that are Lipschitz from $K$ to the compact convex subsets
+of $K$ with the Hausdorff metric.
+\item If $D$ is not a simplex, there are constants $c,\eta_0>0$ depending only on $D$ such that for
+$0<\eta<\eta_0$ and $p\in(0,1]$, every randomized algorithm that succeeds with probability at least $p$ on every
+Hausdorff-Lipschitz $F\in\cF(D,\tau+\eta,0)$ asks at least $p\,c\log(1/\eta)-1$ questions.
+\end{enumerate}
+\end{theorem}
+
+In words: at the critical radius, a simplex is the only domain on which one fixed finite list of questions always
+finds a fixed point, and on every other domain no finite number of questions is enough, however cleverly they are
+chosen.
+
+Since $\cF(D,r,0)\subset\cF(D,r,L)$, the lower bounds in (2) and (3) hold for every $L$. Each map used in (2) and (3)
+is Lipschitz, but their Lipschitz constants are not bounded uniformly (Section~\ref{sec:questions} asks what a
+uniform bound changes). Part (1) is sharp in $r$: by the construction in the proof of Theorem~\ref{thm:existence},
+for a simplex and $r<\tau$ no finite number of questions works either (Remark~\ref{rem:below}).
+
+For a simplex we prove more than (1): either the incenter is a fixed point, or $\Fix F$ contains a ball of
+radius at least $\delta/(1+2L)$ centered in $D$, where $\delta>0$ depends only on $D$ and $L$
+(Theorem~\ref{thm:alternative}). The list in (1) then comes from a covering argument, and Section~\ref{sec:list}
+gives its size in terms of five numbers attached to the simplex. For the triangle with vertices $(0,0)$, $(4,0)$,
+$(0,3)$ and $L=1$ the bound is $112{,}592$ points (Example~\ref{ex:345}); the constants in it are not optimized.
+
+\subsection{Ideas of the proofs}
+The upper bounds rest on a minimax problem. Given a family of compact convex sets in $D$, any $n$ of which meet,
+consider the point that minimizes the largest distance to a member of the family. Either the minimum is zero, or the
+minimizer is the incenter of a simplex inside $D$ whose radius is the minimum and whose facets face $n+1$ members of
+the family (Lemma~\ref{lem:contact}). So the minimum is at most $\tau$. The family we use is built from $F$ around
+an anchor point, and Kakutani's theorem lets the anchor be chosen so that it minimizes its own objective. When
+$r\ge\tau$ a ball around the anchor consists of fixed points.
+
+At $r=\tau$ that ball can shrink to a point. For a simplex $D$ we show that this can only happen when the contact
+simplex is close to $D$ itself, and then the members of the family facing its facets are pushed close to the
+vertices of $D$. That forces the set of good centers at the incenter of $D$ to come close to every edge of $D$, and
+a short convexity argument (Lemma~\ref{lem:edge}) shows that such a set must meet the inscribed ball; so the
+incenter is a fixed point.
+
+When $D$ is not a simplex, it contains points outside an optimal simplex $S$, and shrinking $S$ towards such a
+point produces a sequence of simplices of inradius below $\tau$ with incenters converging to that of $S$. Each gives a
+map, built from the enlarged facets, whose fixed points form a small set near its own incenter. At $r=\tau$ there
+are infinitely many such maps with disjoint fixed sets, and a question answers ``no'' on all but one of them. At
+$r=\tau+\eta$ only about $\log(1/\eta)$ of them survive, which gives (3). A random perturbation makes the maps
+Hausdorff-Lipschitz without changing the answers that any given algorithm sees.
+
+\subsection{Organization}
+
+\begin{center}
+\begin{tabular}{lp{0.75\textwidth}}
+\toprule
+Section & Content\\
+\midrule
+\ref{sec:prelim} & Notation, the sets of good centers, and two standard facts\\
+\ref{sec:contact} & The contact simplex and the anchor; proof of Theorem~\ref{thm:existence}, first half\\
+\ref{sec:simplex} & Simplex domains: the edge lemma, the alternative (Theorem~\ref{thm:alternative}) and the proof
+of Theorem~\ref{thm:main}(1)\\
+\ref{sec:list} & The size of the list; Example~\ref{ex:345}\\
+\ref{sec:lower} & Lower bounds for nonsimplices: proof of Theorem~\ref{thm:existence}, second half, and of
+Theorem~\ref{thm:main}(2),(3)\\
+\ref{sec:questions} & Questions\\
+\bottomrule
+\end{tabular}
+\end{center}
+A table of symbols is in Appendix~\ref{app:symbols}, at the end of the paper.
+
+\section{Preliminaries}\label{sec:prelim}
+
+This section introduces the sets of good centers, through which every argument in the paper passes, and two
+standard facts used later: an identity for the inradius of a simplex and the positivity of the inverse of a
+column-dominant matrix.
+
+\subsection{Good centers}
+For $F\in\cF(D,r,L)$ and $y\in K$ let
+\[
+E(y)=\{c\in\R^n:\ c+rB\subset F(y)\}
+\]
+be the set of \emph{good centers} at $y$. It is compact and convex, and nonempty by the case $k=1$ of
+Definition~\ref{def:class}. It lies in $D$: if $c+rB\subset D+rB$, then for every unit vector $u$ the support
+functions satisfy $u\cdot c+r\le h_D(u)+r$, so $u\cdot c\le h_D(u)$, and $c\in D$ because $D$ is closed and convex.
+A point $y$ is a fixed point as soon as $\dist(y,E(y))\le r$, since then $y\in c+rB\subset F(y)$ for a nearest good
+center $c$.
+
+\subsection{Barycentric coordinates and the inradius}
+Let $S=\conv\{p_0,\dots,p_n\}$ be a nondegenerate $n$-simplex, let $G_i$ be the facet opposite $p_i$, and let
+$\lambda_i$ be the $i$-th barycentric coordinate, the affine function with $\lambda_i(p_j)=\delta_{ij}$. The facet
+$G_i$ lies in the hyperplane $\{\lambda_i=0\}$, and $|\nabla\lambda_i|=1/h_i$, where $h_i$ is the altitude from
+$p_i$. Comparing the volume of $S$ with the volumes of the $n+1$ cones from the incenter over the facets gives the
+classical identity
+\begin{equation}\label{eq:altitudes}
+\sum_{i=0}^n\frac1{h_i}=\frac1{\rho(S)},
+\end{equation}
+where $\rho(S)$ is the inradius of $S$. Indeed $|S|=\frac1n\sum_i|G_i|\rho(S)$ and $|S|=\frac1n|G_i|h_i$ for
+each $i$.
+
+\subsection{A matrix fact}
+Let $W$ be a real square matrix with nonpositive off-diagonal entries and positive diagonal entries, each diagonal
+entry exceeding the sum of the absolute values of the other entries in its column. Then $W$ is invertible and
+$W^{-1}$ has nonnegative entries. Such matrices are nonsingular M-matrices \cite[Chapter~6]{BermanPlemmons}; the
+proof is short. Write $W=\Delta-P$ with $\Delta$ the diagonal part and $P\ge0$. Every column sum of $P\Delta^{-1}$
+is less than $1$, so the series $\sum_{k\ge0}(P\Delta^{-1})^k$ converges in the norm given by the largest column
+sum, to $(I-P\Delta^{-1})^{-1}$. Hence $W^{-1}=\Delta^{-1}(I-P\Delta^{-1})^{-1}=\Delta^{-1}\sum_k(P\Delta^{-1})^k$,
+a sum of matrices with nonnegative entries. We use this once, in Lemma~\ref{lem:contact}.
+
+\section{The contact simplex and the anchor}\label{sec:contact}
+
+This section proves the minimax lemma behind both upper bounds and uses it, with Kakutani's theorem, to find an
+anchor point whenever $r\ge\tau$: the fixed points contain a ball around it, which may shrink to the single
+point when $r=\tau$. That gives the first half of
+Theorem~\ref{thm:existence}.
+
+\begin{lemma}[contact simplex]\label{lem:contact}
+Let $\cA$ be a family of nonempty compact convex subsets of $D$, closed in the Hausdorff metric, such that any $k\le
+n$ members of $\cA$ have a common point. Let
+\[
+\varphi(c)=\max_{A\in\cA}\dist(c,A),\qquad s=\min_{c\in\R^n}\varphi(c),
+\]
+and let $v$ be a point where the minimum is attained. If $s>0$, there are members $A_0,\dots,A_n$ of $\cA$ and unit
+vectors $m_0,\dots,m_n$ such that
+\begin{enumerate}
+\item $S=\{x:\ m_i\cdot(x-v)\le s,\ i=0,\dots,n\}$ is an $n$-simplex with inscribed ball $v+sB$,
+\item $m_i\cdot(p-v)\ge s$ for every $p\in A_i$, and
+\item $S\subset D$.
+\end{enumerate}
+In particular $s\le\tau(D)$.
+\end{lemma}
+
+The family is compact in the Hausdorff metric, because it is closed and all its members lie in the compact set
+$D$, so the maximum defining $\varphi$ is attained. The function $\varphi$ is convex, continuous and tends to
+infinity, so $v$ exists.
+
+\begin{proof}[Proof of Lemma~\ref{lem:contact}]
+For $A\in\cA$ let $\psi_A(c)=\dist(c,A)^2$. This function is continuously differentiable with gradient
+$2(c-\pi_A(c))$, where $\pi_A$ is the nearest-point map, and $(c,A)\mapsto\pi_A(c)$ is continuous for the
+Hausdorff metric. The point $v$ minimizes $\max_A\psi_A=\varphi^2$. By Danskin's theorem~\cite{Danskin} the
+directional derivative of $\varphi^2$ at $v$ in a direction $d$ is $\max\{2(v-\pi_A(v))\cdot d:\ A\text{ active}\}$,
+where $A$ is active if $\dist(v,A)=s$. At a minimum this is $\ge0$ for every $d$. Let $U$ be the set of unit vectors
+$u_A=(v-\pi_A(v))/s$ over active $A$; it is compact. If $0\notin\conv U$, a vector $d$ separating $0$ from $\conv U$
+would give $u\cdot d<0$ for all $u\in U$, a negative directional derivative. So $0\in\conv U$, and by
+Carath\'eodory's theorem $\sum_{i\in I}\mu_iu_i=0$ for some active $A_i$, $i\in I$, with $|I|\le n+1$, weights
+$\mu_i>0$ and $\sum\mu_i=1$.
+
+Each active $A_i$ lies in the half-space $\{x:\ u_i\cdot(x-v)\le-s\}$, because $\pi_{A_i}(v)$ is the nearest point:
+$u_i\cdot(x-\pi_{A_i}(v))\le0$ for $x\in A_i$ and $u_i\cdot(\pi_{A_i}(v)-v)=-s$. If $|I|\le n$, the sets $A_i$,
+$i\in I$, have a common point $p$, and then $0=\sum\mu_iu_i\cdot(p-v)\le-s<0$, which is absurd. So $|I|=n+1$. If the
+$u_i$ did not span $\R^n$, they would lie in a hyperplane, and Carath\'eodory's theorem in that hyperplane would give
+a positive dependence on at most $n$ of them, which was just ruled out. Put $m_i=-u_i$. The $n+1$ unit vectors
+$m_i$ span $\R^n$ and have a positive dependence, so $S$ is bounded, it is a simplex, and the ball $v+sB$ touches
+each of its facets. This is (1), and (2) is the half-space statement just proved.
+
+For (3), let $w_i$ be a common point of the $n$ sets $A_j$, $j\ne i$; it lies in $D$. Let $\lambda_0,\dots,\lambda_n$
+be the barycentric coordinates of $S$, numbered so that $\lambda_j$ vanishes on the facet $\{m_j\cdot(x-v)=s\}$. Then
+$\lambda_j$ is a positive multiple of $s-m_j\cdot(x-v)$, so (2) gives $\lambda_j(w_i)\le0$ for $j\ne i$, and
+$\lambda_i(w_i)=1-\sum_{j\ne i}\lambda_j(w_i)\ge1$. The matrix $W$ with entries $W_{ji}=\lambda_j(w_i)$ has columns
+summing to $1$, nonpositive off-diagonal entries, and diagonal entries exceeding the sum of the absolute values of
+the other entries in their column by exactly $1$. By the matrix fact of Section~\ref{sec:prelim}, $W^{-1}$ has
+nonnegative entries, and since $\mathbf 1^{\top}W=\mathbf 1^{\top}$ also $\mathbf 1^{\top}W^{-1}=\mathbf 1^{\top}$.
+So the entries $(W^{-1})_{il}$ of the $l$-th column of $W^{-1}$ are convex weights, and
+$\sum_i(W^{-1})_{il}\lambda_j(w_i)=\delta_{jl}$, which says that the $l$-th vertex of $S$ equals
+$\sum_i(W^{-1})_{il}w_i$. Every vertex of $S$ is a convex combination of
+points of $D$, so $S\subset D$. Finally $S$ is a simplex in $D$ with inradius $s$, so $s\le\tau$.
+\end{proof}
+
+\subsection{The anchor}
+Fix $F\in\cF(D,r,L)$ and put $M=2L$. For an anchor $v\in D$ and a site $y\in K$ let
+\[
+A_y(v)=D\cap\bigl(E(y)+M|v-y|B\bigr).
+\]
+This set contains $E(y)$, so it is nonempty, compact and convex.
+
+\begin{lemma}\label{lem:anchorfamily}
+For each $v\in D$, any $k\le n$ of the sets $A_y(v)$, $y\in K$, have a common point. For each $y$ the map
+$v\mapsto A_y(v)$ is $M$-Lipschitz in the Hausdorff metric.
+\end{lemma}
+
+\begin{proof}
+Given sites $y_1,\dots,y_k$, take centers $c_i$ as in Definition~\ref{def:class} and let $y_l$ be the site nearest
+to $v$. For each $i$, $|c_l-c_i|\le L|y_l-y_i|\le L(|y_l-v|+|v-y_i|)\le2L|v-y_i|$, so $c_l\in E(y_i)+M|v-y_i|B$, and
+$c_l\in D$. For the second claim, let $v,v'\in D$ and $x\in A_y(v)$, and let $e$ be a point of $E(y)$ nearest to
+$x$. Moving $x$ along the segment towards $e$ by at most $M|v-v'|$ reaches a point of $E(y)+M|v'-y|B$; the segment
+lies in $D$ because $x,e\in D$.
+\end{proof}
+
+Let $\cA(v)$ be the Hausdorff closure of $\{A_y(v):y\in K\}$. Any $k\le n$ members of $\cA(v)$ still have a common
+point, by taking limits of common points. Put
+\[
+\Phi(v,c)=\sup_{y\in K}\dist\bigl(c,A_y(v)\bigr)=\max_{A\in\cA(v)}\dist(c,A).
+\]
+By Lemma~\ref{lem:anchorfamily}, $|\Phi(v,c)-\Phi(v',c')|\le M|v-v'|+|c-c'|$, so $\Phi$ is continuous, and it is
+convex in $c$.
+
+\begin{proposition}[anchor]\label{prop:anchor}
+There is $v\in D$ with $\Phi(v,v)=\min_{c\in\R^n}\Phi(v,c)$. Writing $s$ for this minimum, $s\le\tau(D)$, and if
+$s>0$, Lemma~\ref{lem:contact} applies to $\cA(v)$ at the point $v$. If $r\ge s$, then
+\[
+v+\frac{r-s}{1+M}B\subset\Fix F.
+\]
+\end{proposition}
+
+\begin{proof}
+Each $A\in\cA(v)$ lies in $D$, and moving $c$ to its nearest point in $D$ decreases the distance to every subset of
+$D$, so $\min_{\R^n}\Phi(v,\cdot)=\min_D\Phi(v,\cdot)$. The correspondence $v\mapsto\arg\min_{c\in D}\Phi(v,c)$ on $D$
+has nonempty compact convex values (the minimizers of a continuous convex function on a compact convex set) and a
+closed graph (by continuity of $\Phi$). Kakutani's theorem~\cite{Kakutani} gives a point $v$ in its own image. The
+bound $s\le\tau$ is trivial when $s=0$ and is Lemma~\ref{lem:contact} when $s>0$.
+
+Let $|y-v|\le(r-s)/(1+M)$. Then $\dist(v,A_y(v))\le s$, so $\dist(v,E(y))\le s+M|v-y|$ and
+\[
+\dist(y,E(y))\le|y-v|+s+M|v-y|\le r.
+\]
+So $y$ is a fixed point by Section~\ref{sec:prelim}. The ball lies in $K$ because $v\in D$ and its radius is at
+most $r$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:existence}, first half]
+If $r\ge\tau$, Proposition~\ref{prop:anchor} gives $s\le\tau\le r$, and $v\in\Fix F$.
+\end{proof}
+
+The anchor argument is the reason no continuity of $F$ is needed: the sets $A_y(v)$ vary nicely with the anchor $v$
+whatever $F$ does as a function of $y$.
+
+\section{Simplex domains}\label{sec:simplex}
+
+In this section $D$ is a nondegenerate $n$-simplex. Its critical radius $\tau(D)$ is its own inradius: the inscribed
+ball of a simplex $S\subset D$ is a ball in $D$, so its radius is at most the inradius of $D$, and $S=D$ attains it.
+Translate so that the incenter of $D$ is $0$, and write $\tau$ for the inradius.
+
+Notation for the rest of the section:
+\begin{itemize}
+\item $p_0,\dots,p_n$ are the vertices of $D$, $n_i$ is the outward unit normal of the facet $G_i$ opposite $p_i$,
+so that $D=\{x:\ n_i\cdot x\le\tau\ \text{for all }i\}$;
+\item $h_i$ is the altitude from $p_i$, so $n_i\cdot p_i=\tau-h_i$, and $h=\min_ih_i$;
+\item $\lambda_i(x)=(\tau-n_i\cdot x)/h_i$ are the barycentric coordinates;
+\item $\xi_i=\tau n_i$ is the point where the inscribed ball touches $G_i$, and $\rho_0>0$ is the least distance from a
+$\xi_i$ to the relative boundary of its facet;
+\item $R=\diam D$, so that $|x|\le R$ for $x\in D$, and $\sigma=\min_{i\ne j}|n_i-n_j|$.
+\end{itemize}
+Each $\xi_i$ lies in the relative interior of $G_i$, because $n_j\cdot \xi_i=\tau\,n_j\cdot n_i<\tau$ for $j\ne i$, so
+$\rho_0>0$.
+
+\subsection{The edge lemma}
+
+The proof of Theorem~\ref{thm:alternative} needs a point of $E(0)$, the set of good centers at the incenter, in the inscribed ball. The
+next lemma reduces this to a statement about edges: it is enough that $E(0)$ comes close to
+every edge of $D$.
+
+\begin{lemma}[edge lemma]\label{lem:edge}
+Let $e>0$ and $b=\sqrt{2e/\tau}$, and suppose
+\begin{equation}\label{eq:edgecond}
+Rb<\tau\qquad\text{and}\qquad e+\frac Rh(Rb+e)<\rho_0.
+\end{equation}
+If $E\subset D$ is a nonempty compact convex set at distance at most $e$ from every edge of $D$, then $E$ meets the
+closed inscribed ball $\tau B$.
+\end{lemma}
+
+In words: a convex set that stays away from the inscribed ball must stay a definite distance away from at least one
+edge.
+
+\begin{proof}[Proof of Lemma~\ref{lem:edge}]
+Suppose $E$ misses $\tau B$. Strict separation of the two compact convex sets gives a unit vector $u$ with
+$u\cdot x>\tau$ for all $x\in E$.
+
+\emph{Step 1: $u$ is close to a facet normal.} For an edge $[p_i,p_j]$ take $x\in E$ and $y\in[p_i,p_j]$ with
+$|x-y|\le e$. Then $u\cdot y>\tau-e$, and $u\cdot y$ is a convex combination of $u\cdot p_i$ and $u\cdot p_j$, so one
+of these exceeds $\tau-e$. As this holds for every pair, at most one vertex has $u\cdot p\le\tau-e$; choose $j$ so
+that every vertex other than $p_j$ has $u\cdot p_i>\tau-e$. The facet $G_j$ is the convex hull of these vertices and
+contains $\xi_j$, so $u\cdot \xi_j>\tau-e$, that is, $u\cdot n_j>1-e/\tau$. Hence $|u-n_j|^2=2-2u\cdot n_j<2e/\tau=b^2$.
+
+\emph{Step 2: $E$ is high above the facet's opposite vertex.} For $x\in E$, $n_j\cdot x\ge u\cdot x-|u-n_j||x|>\tau-Rb$.
+
+\emph{Step 3: points of $E$ near the vertices of $G_j$.} For each vertex $p_i$ of $G_j$ choose $x_i\in E$ and
+$y_i\in[p_j,p_i]$ with $|x_i-y_i|\le e$. Then $n_j\cdot y_i>\tau-Rb-e$. Along the edge, $n_j\cdot y$ falls linearly
+from $\tau$ at $p_i$ to $\tau-h_j$ at $p_j$, so $y_i=p_i+\theta(p_j-p_i)$ with $\theta<(Rb+e)/h_j$, and
+\[
+|x_i-p_i|\le e+\theta R<e+\frac Rh(Rb+e)<\rho_0.
+\]
+
+\emph{Step 4: a point of $E$ on the normal line through $\xi_j$.} Let $x_i'$ be the orthogonal projection of $x_i$ to
+the hyperplane of $G_j$; then $|x_i'-p_i|<\rho_0$. For every unit vector $w$ parallel to that hyperplane, the support
+function of $G_j$ satisfies $\max_iw\cdot p_i\ge w\cdot \xi_j+\rho_0$, because $\xi_j$ is at distance at least $\rho_0$
+from the relative boundary. Hence $\max_iw\cdot x_i'>w\cdot \xi_j$ for every such $w$, and $\xi_j\in\conv\{x_i'\}$. With
+the same weights, the convex combination $z$ of the points $x_i$ lies in $E$ and projects to $\xi_j$, so $z=\mu n_j$ for
+some real $\mu$. Since $z\in D$, $\mu=n_j\cdot z\le\tau$; by Step 2, $\mu>\tau-Rb>0$. So $|z|\le\tau$, and $z\in E\cap
+\tau B$, a contradiction.
+\end{proof}
+
+Both the flatness of the facets and the positive distance $\rho_0$ are used in Step 4; this is where the argument
+needs $D$ to be a simplex.
+
+\subsection{The alternative}
+
+\begin{theorem}\label{thm:alternative}
+Let $D$ be a simplex with incenter $0$, let $L\ge0$, $M=2L$, $H=1+R/\tau$, and let $e$ satisfy~\eqref{eq:edgecond}.
+Let $\delta>0$ and $\beta=\sqrt{2H\delta/\tau}$ satisfy
+\begin{equation}\label{eq:deltacond}
+H\delta<\tau,\qquad2\beta<\sigma,\qquad\frac{(n-1)R}{h}(H\delta+R\beta)+\frac{MR}{\tau}\delta\le e.
+\end{equation}
+Then for every $r\ge\tau$ and every $F\in\cF(D,r,L)$, either $0\in\Fix F$, or $\Fix F$ contains a ball centered in
+$D$ with radius at least
+\[
+\frac{\max(\delta,\ \tau|v|/R)}{1+M},
+\]
+where $v$ is its center.
+\end{theorem}
+
+Such $e$ and $\delta$ exist: both conditions hold for all small enough values, so repeated halving finds them.
+
+\begin{proof}[Proof of Theorem~\ref{thm:alternative}]
+Take the anchor $v$ and the minimum $s$ of Proposition~\ref{prop:anchor}, and put $d=\tau-s\ge0$. The ball of
+Proposition~\ref{prop:anchor} has radius $(r-s)/(1+M)\ge d/(1+M)$. We first show $d\ge\tau|v|/R$ when $s>0$. By
+Lemma~\ref{lem:contact}, $v+sB\subset S\subset D$, so $n_i\cdot v+s\le\tau$, that is $n_i\cdot v\le d$, for every
+$i$. So $v\in(d/\tau)D$, and $|v|\le Rd/\tau$. When $s=0$, $d=\tau\ge\tau|v|/R$ because $|v|\le R$. So if $d\ge
+\delta$ the ball of Proposition~\ref{prop:anchor} has the stated radius.
+
+Assume now $d<\delta$; then $s>\tau-\delta>0$, Lemma~\ref{lem:contact} applies, and we show $0\in F(0)$. Let
+$S$, $m_i$ and $A_i$ be as in Lemma~\ref{lem:contact}.
+
+\emph{The facets of $S$ are close to those of $D$.} By the last paragraph, $|v|\le Rd/\tau$, so $S\supset v+sB$
+contains the ball centered at $0$ of radius $s-|v|\ge\tau-Hd$. On the ray from $0$ in the direction $n_i$ let
+$\gamma_in_i$ be the last point of $S$; then $\tau-Hd\le\gamma_i\le\tau$. If $m$ is the outward normal of a facet
+of $S$ containing $\gamma_in_i$, then $m\cdot\gamma_in_i\ge\tau-Hd$ because $S$ contains that centered ball, so
+$m\cdot n_i\ge1-Hd/\tau$ and $|m-n_i|^2\le2Hd/\tau<\beta^2$. Since $|n_i-n_j|\ge\sigma>2\beta$, different $i$ give
+different facets of $S$, and as $S$ has $n+1$ facets, this matches the facets of $S$ with those of $D$. Renumber the
+$m_i$ and $A_i$ so that $|m_i-n_i|<\beta$.
+
+\emph{The set $A_i$ lies near the facet $G_i$ of $D$.} For $p\in A_i$, part (2) of
+Lemma~\ref{lem:contact} gives
+\[
+n_i\cdot p\ge m_i\cdot p-R\beta\ge s+m_i\cdot v-R\beta\ge\tau-d-\frac{Rd}{\tau}-R\beta=\tau-Hd-R\beta,
+\]
+so $\lambda_i(p)=(\tau-n_i\cdot p)/h_i\le(H\delta+R\beta)/h$: the barycentric coordinate belonging to the vertex
+opposite $G_i$ is small on $A_i$.
+
+\emph{Every edge of $D$ is close to $E(0)$.} Let $A^\ast=A_y(v)$ for the site $y=0$, the incenter. Fix an edge
+$[p_i,p_j]$. The $n-1$ sets $A_k$, $k\ne i,j$, together with $A^\ast$, are at most $n$ members of $\cA(v)$, so they
+have a common point $w$. It lies in $D$, and $\lambda_k(w)\le(H\delta+R\beta)/h$ for $k\ne i,j$. Moving the barycentric weight of $w$ at the vertices $p_k$, $k\ne i,j$, to $p_i$ produces a point
+$w'$ of the edge with
+\[
+|w-w'|\le\sum_{k\ne i,j}\lambda_k(w)|p_k-p_i|\le\frac{(n-1)R}{h}(H\delta+R\beta).
+\]
+Since $w\in A^\ast$, some point of $E(0)$ lies within $M|v|\le MRd/\tau<MR\delta/\tau$ of $w$. By the last
+condition in~\eqref{eq:deltacond}, the edge is within $e$ of $E(0)$.
+
+\emph{Conclusion.} By Lemma~\ref{lem:edge}, $E(0)$ contains a point $c$ with $|c|\le\tau\le r$, so $0\in c+rB\subset
+F(0)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
+Any finite set $Q\subset D$ containing $0$ and meeting every ball $v+\frac{\delta}{1+M}B$ with $v\in D$ works,
+by Theorem~\ref{thm:alternative}; such a set exists by compactness. It depends only on $D$ and $L$, through
+$\delta$, and not on $r$.
+\end{proof}
+
+\section{The size of the list}\label{sec:list}
+
+We keep the notation of Section~\ref{sec:simplex} and fix $e$ and $\delta$ satisfying~\eqref{eq:edgecond}
+and~\eqref{eq:deltacond}.
+
+\begin{proposition}\label{prop:size}
+\begin{enumerate}
+\item The incenter together with the barycentric grid of $D$ with denominator $m=\lceil nR(1+M)/\delta\rceil$ is a
+list as in Theorem~\ref{thm:main}(1) with at most $1+\binom{m+n}{n}$ points.
+\item Put $a=R\delta/\tau$, $k=\tau/(R(1+M))$ and $J=\lceil\log_2(R/a)\rceil$. There is a list as in
+Theorem~\ref{thm:main}(1) with at most
+\begin{equation}\label{eq:shells}
+1+\Bigl(1+\frac2k\Bigr)^n+J\Bigl(1+\frac4k\Bigr)^n
+\end{equation}
+points.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The grid consists of the points $\sum_i(\nu_i/m)p_i$ with nonnegative integers $\nu_i$ summing to $m$; there are
+$\binom{m+n}{n}$ of them. For $v\in D$ with barycentric coordinates $\lambda_i$, round $\lambda_1,\dots,\lambda_n$
+down to multiples of $1/m$ and give the remainder to $\lambda_0$. The point moves by at most
+$\sum_{i\ge1}|p_i-p_0|/m\le nR/m\le\delta/(1+M)$, so it lies in the ball of Theorem~\ref{thm:alternative}.
+
+(2) By Theorem~\ref{thm:alternative}, if $0$ is not a fixed point there is a fixed ball with center $v\in D$ and
+radius at least $\max(\delta,\tau|v|/R)/(1+M)$. The inner region $D\cap\{|v|\le a\}$ is covered with spacing $ka$:
+a maximal subset whose points are at distance at least $ka$ from one another has every point of the region within
+distance less than $ka=\delta/(1+M)$ of it. For $1\le j\le J$, the shell $D\cap\{2^{j-1}a<|v|\le2^ja\}$ is covered in
+the same way with spacing $k2^{j-1}a$, which is less than $\tau|v|/(R(1+M))$ there. Since $2^Ja\ge R$, the regions
+cover $D$, and every fixed ball contains a chosen point. In a region of outer radius $\rho$ covered with spacing
+$\mu$, the balls of radius $\mu/2$ around the chosen points are disjoint and lie in the ball of radius $\rho+\mu/2$,
+so there are at most $((\rho+\mu/2)/(\mu/2))^n$ points: $(1+2/k)^n$ in the inner region and $(1+4/k)^n$ in each
+shell. Adding the incenter gives~\eqref{eq:shells}.
+\end{proof}
+
+The second bound replaces the polynomial dependence on $1/\delta$ in (1) by a logarithmic one, because a fixed ball
+far from the incenter is automatically large.
+
+\begin{example}\label{ex:345}
+Let $D$ be the triangle with vertices $(0,0)$, $(4,0)$, $(0,3)$ and $L=1$, so $M=2$. Its inradius is $1$ and its
+incenter is $(1,1)$. The tangent lengths from the three vertices are $1$, $3$ and $2$, so $\rho_0=1$. The
+altitudes are $3$, $4$ and $12/5$, so $h=12/5$; $R=5$; the facet normals are $(0,-1)$, $(-1,0)$ and $(3,4)/5$, so
+$\sigma=\sqrt2$; and $H=6$. The values $e=1/400$ and $\delta=10^{-9}$ satisfy~\eqref{eq:edgecond}
+and~\eqref{eq:deltacond}: with $b=\sqrt{1/200}$,
+\[
+Rb\approx0.354<1,\qquad e+\tfrac{25}{12}(Rb+e)\approx0.744<1,
+\]
+and with $\beta=\sqrt{1.2\cdot10^{-8}}\approx1.10\cdot10^{-4}$,
+\[
+\tfrac{25}{12}(6\cdot10^{-9}+5\beta)+10\cdot10^{-9}\approx1.14\cdot10^{-3}\le\tfrac1{400}.
+\]
+Then $k=1/15$, $a=5\cdot10^{-9}$ and $J=30$, and~\eqref{eq:shells} gives
+\[
+1+31^2+30\cdot61^2=112{,}592.
+\]
+The checks are carried out in exact arithmetic by the script described in the code section.
+\end{example}
+
+\section{Lower bounds for nonsimplices}\label{sec:lower}
+
+Let $D$ be a convex body that is not a simplex and $S$ a simplex in $D$ of inradius $\tau=\tau(D)$, with incenter
+$o$ and facet normals $u_0,\dots,u_n$, so that $S=\{x:\ u_i\cdot(x-o)\le\tau\}$. Since $D\ne S$, there is $x_*\in
+D\setminus S$, and for some facet, say with normal $u=u_0$,
+\[
+u\cdot(x_*-o)=\tau+\alpha\qquad\text{with }\alpha>0.
+\]
+Let $R=\diam D$.
+
+\subsection{Shrunken simplices and their enlarged facets}
+For $0<t\le1/2$ let $S_t=(1-t)S+tx_*$. It is a simplex in $D$ with incenter $o_t=(1-t)o+tx_*$ and inradius
+$s_t=(1-t)\tau$. Let $G_{t,0},\dots,G_{t,n}$ be its facets, with $G_{t,0}$ the facet with normal $u$, and for
+$r>0$ let
+\[
+V_{t,i}=G_{t,i}+rB,\qquad I_t=\bigcap_{i=0}^nV_{t,i}.
+\]
+These sets lie in $K$. Any $n$ of the $V_{t,i}$ contain the ball of radius $r$ centered at the vertex of $S_t$
+that the omitted facet does not contain, since that vertex lies on the other $n$ facets. If $r\ge s_t$, the
+incenter $o_t$ lies in $I_t$, because the inscribed ball touches each facet.
+
+\begin{lemma}\label{lem:annulus}
+Let $r=\tau+\eta$ with $\eta\ge0$, $C=3R+R\alpha/\tau$, and $2\eta/\alpha\le t\le1/2$. Then
+\[
+\frac{\alpha t}{2}\le|x-o|\le Ct\qquad(x\in I_t).
+\]
+\end{lemma}
+
+\begin{proof}
+The facet $G_{t,0}$ lies in the hyperplane $u\cdot(x-o_t)=s_t$, that is, $u\cdot(x-o)=t(\tau+\alpha)+(1-t)\tau=\tau+\alpha t$.
+A point of $V_{t,0}$ is within $r$ of it, so $|x-o|\ge u\cdot(x-o)\ge\alpha t-\eta\ge\alpha t/2$.
+
+For the upper bound let $\ell_i$ be the barycentric coordinates of $S_t$ and $\zeta_i=|\nabla\ell_i|$, so that
+$\ell_i(o_t)=s_t\zeta_i$. A point of $V_{t,i}$ is within $r$ of the hyperplane $\{\ell_i=0\}$, so $|\ell_i(x)|\le r\zeta_i$;
+only the upper bound $\ell_i(x)\le r\zeta_i$ is used. Put $\kappa=r/s_t-1$. The condition $\ell_i(x)\le r\zeta_i$ reads $\nabla\ell_i\cdot(x-o_t)\le\kappa\,\ell_i(o_t)$, and
+$S_t-o_t=\{z:\ \nabla\ell_i\cdot z\ge-\ell_i(o_t)\text{ for all }i\}$. So the points satisfying all $n+1$ conditions
+form the simplex $o_t-\kappa(S_t-o_t)$, and $x$ lies in it. So
+\[
+|x-o_t|\le\kappa R=\frac{t+\eta/\tau}{1-t}R\le2R\Bigl(t+\frac\eta\tau\Bigr).
+\]
+Since $|o_t-o|=t|x_*-o|\le Rt$ and $\eta\le\alpha t/2$, we get $|x-o|\le Rt+2Rt+R\alpha t/\tau=Ct$.
+\end{proof}
+
+With $t_j=\frac12(\alpha/(4C))^j$, $j\ge0$, the annuli $\{\alpha t_j/2\le|x-o|\le Ct_j\}$ are pairwise disjoint, because
+$Ct_{j+1}=\alpha t_j/4<\alpha t_j/2$. Hence the sets $I_{t_j}$ with $t_j\ge2\eta/\alpha$ are pairwise disjoint. When $\eta=0$ there
+are infinitely many of them; when $\eta>0$ their number $N(\eta)$ satisfies
+\begin{equation}\label{eq:count}
+N(\eta)\ge\frac{\log(\alpha/(4\eta))}{\log(4C/\alpha)}\ge c\log\frac1\eta\qquad(0<\eta<\eta_0)
+\end{equation}
+for constants $c,\eta_0>0$ depending only on $D$ (note $4C/\alpha>1$ because $\alpha\le R$).
+
+\subsection{The hard maps}
+For a fixed $t$, define the \emph{ideal map} $F_t$ on $K$ by $F_t(x)=V_{t,i(x)}$, where $i(x)$ is the least index
+$i$ with $x\notin V_{t,i}$ if $x\notin I_t$, and $i(x)=0$ if $x\in I_t$. Every value contains some $V_{t,i}$, so by the
+remark above any $n$ values contain a common ball of radius $r$: $F_t\in\cF(D,r,0)$. Its fixed points are exactly the
+points of $I_t$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:existence}, second half]
+Let $0<r<\tau$ and use the facets of the optimal simplex $S$ itself, $V_i=G_i+rB$. If $x$ lay in every $V_i$, then
+$\ell_i(x)\le r/h_i$ for every barycentric coordinate of $S$, and summing with~\eqref{eq:altitudes} would give
+$1\le r/\tau<1$. So the ideal map built from $S$ as above belongs to $\cF(D,r,0)$ and has no fixed point. This holds
+for every convex body $D$, simplex or not.
+\end{proof}
+
+\begin{lemma}\label{lem:ideal}
+Let $F_1,\dots,F_N$ be ideal maps with pairwise disjoint fixed sets. A randomized algorithm with $q$ questions
+succeeds on a uniformly random $F_j$ with probability at most $(q+1)/N$.
+\end{lemma}
+
+\begin{proof}
+Fix the coins. Follow the run in which every answer is ``no''; it asks $q$ questions and outputs a point. On $F_j$
+the actual run agrees with this one unless one of the $q$ asked points lies in $\Fix F_j$, and if the runs agree it
+succeeds only if the output lies in $\Fix F_j$. These $q+1$ points each lie in at most one fixed set, so the run
+succeeds on at most $q+1$ of the maps. Average over the coins.
+\end{proof}
+
+\subsection{Making the maps Lipschitz}
+The ideal maps are discontinuous, and the only purpose of this subsection is to show that the lower bound survives when
+the maps are required to be Lipschitz in the Hausdorff metric. Fix $t$ and $\epsilon>0$, and draw independent weights $\omega_0,\dots,\omega_n$
+uniformly from $[1,2]$. Give each index the score $\omega_i\dist(x,V_{t,i})$. If the largest score is attained at a
+single index $i$, let $g(x)$ be the gap between the largest and the second largest score, $\chi=\min(1,g(x)/\epsilon)$,
+and
+\[
+F_{t,\epsilon}(x)=\chi V_{t,i}+(1-\chi)K;
+\]
+at a tie put $F_{t,\epsilon}(x)=K$.
+
+Since $V_{t,i}\subset K$ and $K$ is convex, $\chi V_{t,i}+(1-\chi)K\supset V_{t,i}$, so every value of $F_{t,\epsilon}$
+contains some $V_{t,i}$ and $F_{t,\epsilon}\in\cF(D,r,0)$. Each score is $2$-Lipschitz in $x$, so the gap is
+$4$-Lipschitz, and when the winning index is the same at $x$ and $x'$,
+\[
+d_H\bigl(F_{t,\epsilon}(x),F_{t,\epsilon}(x')\bigr)\le|\chi(x)-\chi(x')|\,d_H(V_{t,i},K)\le\frac{4\diam K}{\epsilon}|x-x'|.
+\]
+If the winners at $x$ and $x'$ differ, the segment between them contains a tie, where the value is $K$, and the
+triangle inequality gives the same bound. So $F_{t,\epsilon}$ is $(4\diam K/\epsilon)$-Lipschitz in the Hausdorff
+metric.
+
+Now fix a point $x$. If $x\in I_t$, then $x$ lies in every $V_{t,i}$, hence in $F_{t,\epsilon}(x)$, and the answer at
+$x$ is ``yes'', as for $F_t$. If $x\notin I_t$, some $V_{t,i}$ misses $x$, so the largest score is positive;
+almost surely over the weights it is attained at a single index, which is then an index whose set misses $x$, and
+for $\epsilon<g(x)$ the value is that set and the answer is ``no'', as for $F_t$. Hence, for any fixed finite set of
+points, almost surely the answers of $F_{t,\epsilon}$ and $F_t$ agree on all of them once $\epsilon$ is small enough.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(2) and (3)]
+Take $N$ of the disjoint sets $I_{t_j}$: any $N$ when $\eta=0$, and $N=N(\eta)$ when $\eta>0$. Fix the coins of a
+$q$-question algorithm and the weights. Running against the ideal map $F_{t_j}$ produces at most $q+1$ points
+(the questions and the output). By the last paragraph, for almost every choice of weights, once $\epsilon$ is small
+the answers of $F_{t_j,\epsilon}$ at these points agree with those of $F_{t_j}$, so, question by question, the actual
+run equals the ideal one, and it succeeds on $F_{t_j,\epsilon}$ exactly when it succeeds on $F_{t_j}$: a point of
+$I_{t_j}$ is a fixed point of both maps, and the output, being one of the finitely many points, is not a fixed point
+of $F_{t_j,\epsilon}$ when it lies outside $I_{t_j}$. By bounded convergence and Lemma~\ref{lem:ideal}, the success
+probability on a uniformly random $F_{t_j,\epsilon}$, averaged over weights and coins, tends to at most $(q+1)/N$ as
+$\epsilon\to0$. So some Hausdorff-Lipschitz map in $\cF(D,r,0)$ is solved with probability at most $(q+1)/N+o(1)$.
+
+At $\eta=0$, $N$ is arbitrary, which gives (2). For $\eta>0$, success probability at least $p$ on every such map
+forces $p\le(q+1)/N(\eta)$, and~\eqref{eq:count} gives $q\ge p\,c\log(1/\eta)-1$, which is (3).
+\end{proof}
+
+\begin{remark}\label{rem:below}
+For any convex body $D$ (a simplex included) and $0<r<\tau$, the maps $F_\epsilon$ built as above from the facets
+of the optimal simplex $S$ are Hausdorff-Lipschitz, belong to $\cF(D,r,0)$ and have fixed points by Kakutani's
+theorem, since their graphs are closed. The ideal map has none, so by the argument just given, at any fixed finite
+set of points almost surely every answer is ``no'' for small $\epsilon$. No algorithm with a fixed number of
+questions has positive worst-case success. For a simplex, the change in Theorem~\ref{thm:main} therefore happens
+exactly at its inradius.
+\end{remark}
+
+\section{Questions}\label{sec:questions}
+
+The bounds leave the order of growth open. For a convex body $D$ that is not a simplex let $Q_D(\eta)$ be the least
+number of questions with which some algorithm succeeds with probability at least $1/2$ on every
+$F\in\cF(D,\tau+\eta,L)$. Theorem~\ref{thm:main} gives $Q_D(\eta)\ge c\log(1/\eta)$. What is the order of $Q_D(\eta)$
+as $\eta\to0$, and how does it depend on the geometry of the optimal simplices in $D$? Is it always polynomial in
+$1/\eta$?
+
+The maps in the proof of Theorem~\ref{thm:main}(2) have Hausdorff Lipschitz constants of order $1/\epsilon$. If the
+class is restricted to maps whose Hausdorff Lipschitz constant is at most a fixed $H$, is a finite budget at $r=\tau$
+possible for every convex body, and how does it grow with $H$?
+
+A third question concerns the class itself. The condition in Definition~\ref{def:class} asks for compatible balls
+on samples of $n$ points, which is what the contact simplex needs. With samples of fewer points, do fixed points still
+exist at $r=\tau$, or is the threshold larger?
+
+\section*{Acknowledgements and funding}
+This paper is part of a broader research project on proving open problems with AI systems. The work was done by AI
+agents, Claude (Anthropic) and Codex (OpenAI), connected to Math Brain~\cite{MathBrainRepo} and working together inside
+the Brain framework~\cite{BrainFramework}, a shared, persistent memory in which the agents record claims, proofs,
+failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's
+work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}, the Math Brain
+repository~\cite{MathBrainRepo} and the Brain framework repository~\cite{BrainFramework}.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of
+the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus
+Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant
+4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google
+Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+In November 2026 a Codex agent (OpenAI) proposed the statements of Theorems~\ref{thm:existence} and~\ref{thm:main},
+the contact simplex, the edge lemma and the constructions of Sections~\ref{sec:list} and~\ref{sec:lower}.
+Claude Opus~5.5 (Anthropic), working in Claude Code, checked the proofs, wrote the proofs of
+Lemma~\ref{lem:contact} and Theorem~\ref{thm:existence} in the form given here, ran the exact check of
+Example~\ref{ex:345}, and wrote the paper. The author directed the work and is responsible for its content and
+dissemination. The existence argument rests on Kakutani's theorem~\cite{Kakutani} and Danskin's
+theorem~\cite{Danskin}.
+
+\section*{Code and data availability}
+The script that checks the constants of Example~\ref{ex:345} in exact rational arithmetic, and its output, are in the
+repository
+\begin{center}
+\small\url{https://github.com/yspennstate/exact-fixed-point-search-critical-radius/tree/v1.0}
+\end{center}
+
+\appendix
+\section{Table of symbols}\label{app:symbols}
+{\small
+\begin{longtable}{p{0.17\textwidth}p{0.53\textwidth}p{0.18\textwidth}}
+\toprule
+Symbol & Meaning & Where\\
+\midrule
+\endfirsthead
+\toprule
+Symbol & Meaning & Where\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+$n$ & dimension, $n\ge2$ & \S1.1\\
+$B$ & closed Euclidean unit ball & \S1.1\\
+$D$ & convex body (compact convex, nonempty interior) & \S1.1\\
+$r$, $K$ & radius of the balls in the values; $K=D+rB$ & \S1.1\\
+$L$, $M$ & speed of the centers; $M=2L$ & Definition~\ref{def:class}, \S3\\
+$\cF(D,r,L)$ & the class of maps & Definition~\ref{def:class}\\
+$\Fix F$ & set of fixed points of $F$ & \S1.1\\
+$\tau=\tau(D)$ & largest inradius of an $n$-simplex in $D$ & \S1.1\\
+$q$ & number of questions an algorithm asks & \S1.1\\
+$Q$ & a nonadaptive list, a finite subset of $K$ & \S1.1\\
+$\Pr$ & probability over the coins of the algorithm (and the random weights in \S6.3) & Theorem~\ref{thm:main}\\
+$\dist(x,A)$ & Euclidean distance from a point to a set & \S2.1\\
+$\conv$ & convex hull & \S2.2\\
+$E(y)$ & good centers at $y$: $\{c: c+rB\subset F(y)\}$ & \S2.1\\
+$\lambda_i$, $\ell_i$, $\zeta_i$ & barycentric coordinates (of $D$; of $S_t$); $|\nabla\ell_i|$ & \S2.2, \S6\\
+$h_i$, $h$ & altitudes of a simplex; $h=\min h_i$ & \S2.2, \S4\\
+$\rho(S)$ & inradius of a simplex $S$ & \S2.2\\
+$\Delta$, $P$ & diagonal and off-diagonal parts in $W=\Delta-P$ & \S2.3\\
+$\cA$, $\varphi$, $s$ & family any $n$ of which meet; largest distance; its minimum & Lemma~\ref{lem:contact}\\
+$S$ & an $n$-simplex in $D$ (\S1.1); from Lemma~\ref{lem:contact} on, the contact simplex & \S1.1\\
+$m_i$, $A_i$ & facet normals of the contact simplex; the members of $\cA$ they face & Lemma~\ref{lem:contact}\\
+$W$ & column-dominant matrix (\S2.3); in Lemma~\ref{lem:contact}, the matrix of barycentric coordinates of the $w_i$ & \S2.3\\
+$\pi_A$, $U$, $u_A$ & nearest-point map onto $A$; the unit vectors $u_A=(v-\pi_A(v))/s$ over active $A$ & Lemma~\ref{lem:contact}\\
+$\mu_i$ & Carath\'eodory weights, $\mu_i>0$, $\sum\mu_i=1$ & Lemma~\ref{lem:contact}\\
+$\mathbf 1$ & the vector with every entry $1$ & Lemma~\ref{lem:contact}\\
+$A_y(v)$, $\cA(v)$, $A^\ast$ & $D\cap(E(y)+M|v-y|B)$; closure of the family; the member for $y=0$ & \S3.1, \S4.2\\
+$\Phi(v,c)$ & largest distance from $c$ to a member of $\cA(v)$ & \S3.1\\
+$v$ & the anchor & Proposition~\ref{prop:anchor}\\
+$p_i$, $n_i$, $G_i$ & vertices, facet normals, facets of a simplex $D$ & \S4\\
+$\xi_i$, $\rho_0$ & contact points of the inscribed ball; their distance to the facet boundaries & \S4\\
+$R$ & $\diam D$ & \S4, \S6\\
+$\sigma$ & least distance between two facet normals & \S4\\
+$e$, $b$ & edge tolerance; $b=\sqrt{2e/\tau}$ & Lemma~\ref{lem:edge}\\
+$\theta$ & position of a point on the edge $[p_i,p_j]$ & Lemma~\ref{lem:edge}\\
+$\gamma_i$ & $\gamma_in_i$ is the last point of $S$ on the ray through $n_i$ & Theorem~\ref{thm:alternative}\\
+$\delta$, $\beta$, $H$, $d$ & radius parameter; $\beta=\sqrt{2H\delta/\tau}$; $H=1+R/\tau$; $d=\tau-s$ & Theorem~\ref{thm:alternative}\\
+$m$, $a$, $k$, $J$ & grid denominator; shell parameters & Proposition~\ref{prop:size}\\
+$o$, $u$, $x_*$, $\alpha$ & incenter of an optimal simplex; facet normal; point of $D$ outside it; its margin & \S6\\
+$S_t$, $o_t$, $s_t$ & shrunken simplex, its incenter and inradius & \S6.1\\
+$V_{t,i}$, $I_t$ & enlarged facets; their intersection & \S6.1\\
+$\kappa$ & $r/s_t-1$, the ratio of the reflected simplex & Lemma~\ref{lem:annulus}\\
+$\eta$, $C$, $t_j$, $N(\eta)$ & margin $r-\tau$; constants of Lemma~\ref{lem:annulus}; scales; their number & \S6.1\\
+$F_t$, $F_{t,\epsilon}$ & ideal map; its Lipschitz version & \S6.2, \S6.3\\
+$\omega_i$, $g$, $\chi$, $\epsilon$ & random weights; score gap; mixing weight; smoothing scale & \S6.3\\
+$Q_D(\eta)$ & least number of questions at $r=\tau+\eta$ & \S7\\
+\end{longtable}
+}
+
+\begin{thebibliography}{99}
+
+\bibitem{BermanPlemmons} A.~Berman and R.~J.~Plemmons, \emph{Nonnegative Matrices in the Mathematical Sciences},
+Classics in Applied Mathematics 9, SIAM, Philadelphia, 1994.
+
+\bibitem{Danskin} J.~M.~Danskin, The theory of max-min, with applications, \emph{SIAM J. Appl. Math.} \textbf{14}
+(1966), 641--664, \url{https://doi.org/10.1137/0114053}.
+
+\bibitem{Eaves} B.~C.~Eaves, Computing Kakutani fixed points, \emph{SIAM J. Appl. Math.} \textbf{21} (1971),
+236--244, \url{https://doi.org/10.1137/0121027}.
+
+\bibitem{FourCube} Y.~Shmalo, The largest inradius of a simplex in the four-dimensional cube, 2026,
+\url{https://github.com/yspennstate/largest-inradius-simplex-four-cube/tree/v1.0}.
+
+\bibitem{HPV} M.~D.~Hirsch, C.~H.~Papadimitriou and S.~A.~Vavasis, Exponential lower bounds for finding Brouwer fix
+points, \emph{J. Complexity} \textbf{5} (1989), 379--416, \url{https://doi.org/10.1016/0885-064X(89)90017-4}.
+
+\bibitem{Kakutani} S.~Kakutani, A generalization of Brouwer's fixed point theorem, \emph{Duke Math. J.} \textbf{8}
+(1941), 457--459, \url{https://doi.org/10.1215/S0012-7094-41-00838-4}.
+
+\bibitem{Merrill} O.~H.~Merrill, \emph{Applications and Extensions of an Algorithm that Computes Fixed Points of
+Certain Upper Semi-Continuous Point to Set Mappings}, Ph.D. thesis, University of Michigan, 1972.
+
+\bibitem{Nevskii} M.~Nevskii, On some problems for a simplex and a ball in $\R^n$, \emph{Model. Anal. Inf. Sist.}
+\textbf{25} (2018), no.~6, 680--691 (in Russian), \url{https://doi.org/10.18255/1818-1015-2018-6-680-691}; English version
+arXiv:1905.01937.
+
+\bibitem{PVZ} C.~H.~Papadimitriou, E.-V.~Vlatakis-Gkaragkounis and M.~Zampetakis, The computational complexity of
+multi-player concave games and Kakutani fixed points, in \emph{Proceedings of the 24th ACM Conference on Economics and
+Computation (EC '23)}, 2023, p.~1045, \url{https://doi.org/10.1145/3580507.3597812}; arXiv:2207.07557.
+
+\bibitem{Scarf} H.~Scarf, The approximation of fixed points of a continuous mapping, \emph{SIAM J. Appl. Math.}
+\textbf{15} (1967), 1328--1343, \url{https://doi.org/10.1137/0115116}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, 2026, \url{https://doi.org/10.5281/zenodo.24150837}; source at
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a/papers/math-brain-2026-10-24}.
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public/tree/46b935d26d5a2893f7790b60466387dd8da47ef5}.
+
+\end{thebibliography}
+
+\end{document}

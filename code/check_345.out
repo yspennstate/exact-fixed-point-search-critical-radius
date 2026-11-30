@@ -1,0 +1,8 @@
+sides ['5', '3', '4']  area 6  tau 1  incenter ('1', '1')
+R 5  h 12/5  rho0 1  sigma^2 2  H 6
+edgecond: R b < tau: True   e + (R/h)(Rb+e) < rho0: True
+deltacond: H delta < tau: True   2 beta < sigma: True   edge budget <= e: True
+k = 1/15  a = 1/200000000  J = 30
+shell bound: 1 + 961 + 30 * 3721 = 112592
+grid bound: 1 + C(m+n, n) with m = 30000000000 : 450000000045000000002
+all conditions hold
