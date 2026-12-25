@@ -1,5 +1,7 @@
 # Exact fixed-point search with a membership oracle at the critical radius
 
+Zenodo: [doi:10.5281/zenodo.24708139](https://doi.org/10.5281/zenodo.24708139) (all versions).
+
 Yitzchak Shmalo
 
 We ask when an exact fixed point of a set-valued map can be found with finitely many yes/no questions. The maps act on a
