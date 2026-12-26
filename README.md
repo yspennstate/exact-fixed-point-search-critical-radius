@@ -16,7 +16,7 @@ of order log(1/eta) questions are needed.
 
 ## Contents
 
-- `main.tex`, `main.pdf`: the paper.
+- `main.tex`, [`main.pdf`](main.pdf): the paper.
 - `code/check_345.py`: checks every constant of Example 5.2 (the triangle with vertices (0,0), (4,0), (0,3), L = 1) in
   exact rational arithmetic and prints the list size 112,592. It needs only the Python standard library:
 
